@@ -6,6 +6,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+## [0.9.30] — 2026-11-30
+
 ### Ajouté — une planification sans jour actif ne meurt plus en silence
 
 Une sous-entrée dont la liste des jours actifs est vide n'exécute
@@ -2201,7 +2203,8 @@ Aucun changement de code dans l'intégration. Seules les méta-données (`manife
 - Annulation propre des déclencheurs et des callbacks différés au déchargement / rechargement.
 - Traductions français et anglais.
 
-[Non publié]: https://github.com/scadinot/shutters_management/compare/0.9.29...HEAD
+[Non publié]: https://github.com/scadinot/shutters_management/compare/0.9.30...HEAD
+[0.9.30]: https://github.com/scadinot/shutters_management/compare/0.9.29...0.9.30
 [0.9.29]: https://github.com/scadinot/shutters_management/compare/0.9.28...0.9.29
 [0.9.28]: https://github.com/scadinot/shutters_management/compare/0.9.27...0.9.28
 [0.9.27]: https://github.com/scadinot/shutters_management/compare/0.9.26...0.9.27
