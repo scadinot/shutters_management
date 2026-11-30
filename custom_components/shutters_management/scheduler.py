@@ -165,6 +165,30 @@ class ShuttersScheduler:
             f"{SERVICE_CLOSE_COVER} mode",
         )
 
+        # An armed trigger with no usable weekday never fires: the
+        # listener is registered, but _conditions_met rejects every day
+        # and _next_for cannot name a next run, so the subentry looks
+        # enabled while doing nothing. Unlike an unknown mode, that used
+        # to pass in silence. A subentry whose two modes are MODE_NONE is
+        # deliberately trigger-less, so its days are irrelevant and
+        # warning about them would be noise on a healthy install.
+        days_keys = settings.get(CONF_DAYS, DAYS)
+        armed = [
+            service
+            for service, mode in (
+                (SERVICE_OPEN_COVER, open_mode),
+                (SERVICE_CLOSE_COVER, close_mode),
+            )
+            if mode != MODE_NONE
+        ]
+        if armed and not [day for day in days_keys if day in DAYS]:
+            _LOGGER.warning(
+                "Subentry %s has no active day but %s armed; no "
+                "schedule will ever run. Check its active-days setting.",
+                self.subentry_id,
+                " and ".join(armed),
+            )
+
         self._unsubs.append(
             self._register_trigger(
                 SERVICE_OPEN_COVER,

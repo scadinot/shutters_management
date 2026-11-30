@@ -26,12 +26,14 @@ from custom_components.shutters_management.const import (
     ACTION_CLOSE,
     ACTION_OPEN,
     CONF_ARC,
+    CONF_CLOSE_MODE,
     CONF_COVERS,
     CONF_DAYS,
     CONF_LUX_ENTITY,
     CONF_MIN_ELEVATION,
     CONF_MIN_UV,
     CONF_ONLY_WHEN_AWAY,
+    CONF_OPEN_MODE,
     CONF_OPEN_TIME,
     CONF_ORIENTATION,
     CONF_PRESENCE_ENTITY,
@@ -45,6 +47,7 @@ from custom_components.shutters_management.const import (
     DOMAIN,
     HUB_TITLE,
     HUB_UNIQUE_ID,
+    MODE_NONE,
     SERVICE_RUN_NOW,
     SUBENTRY_TYPE_INSTANCE,
     SUBENTRY_TYPE_PRESENCE_SIM,
@@ -91,6 +94,50 @@ async def test_no_active_days_returns_none(
     scheduler: ShuttersScheduler = hass.data[DOMAIN][subentry_id]
     assert scheduler.next_open() is None
     assert scheduler.next_close() is None
+
+
+async def test_no_active_days_warns_when_a_trigger_is_armed(
+    hass: HomeAssistant, base_config, caplog
+) -> None:
+    """An armed trigger with no active day must say so out loud."""
+    base_config[CONF_DAYS] = []
+    entry = build_hub_with_instance(instance_data=base_config)
+    entry.add_to_hass(hass)
+
+    with caplog.at_level(logging.WARNING):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.levelno == logging.WARNING
+        and "no active day" in record.getMessage()
+    ]
+    assert len(warnings) == 1
+    assert get_only_subentry_id(entry) in warnings[0]
+
+
+async def test_no_active_days_stays_silent_without_any_trigger(
+    hass: HomeAssistant, base_config, caplog
+) -> None:
+    """A deliberately trigger-less subentry must not be warned about."""
+    base_config[CONF_DAYS] = []
+    base_config[CONF_OPEN_MODE] = MODE_NONE
+    base_config[CONF_CLOSE_MODE] = MODE_NONE
+    entry = build_hub_with_instance(instance_data=base_config)
+    entry.add_to_hass(hass)
+
+    with caplog.at_level(logging.WARNING):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert not [
+        record
+        for record in caplog.records
+        if record.levelno == logging.WARNING
+        and "no active day" in record.getMessage()
+    ]
 
 
 async def test_run_now_open_calls_cover_service(

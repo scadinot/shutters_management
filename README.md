@@ -163,10 +163,10 @@ Déclenchements déterministes, sans aléa.
 |---|---|---|---|
 | `name` | Texte | _(requis)_ | Identifiant logique de la sous-entrée (Bureau, RDC, Terrasse, …). Sert de préfixe aux entités exposées. |
 | `covers` | Liste `cover.*` | _(aucune)_ | Volets pilotés. Au moins un est requis. |
-| `open_mode` | `fixed` / `sunrise` / `sunset` | `fixed` | Type de déclencheur d'ouverture. |
+| `open_mode` | `none` / `fixed` / `sunrise` / `sunset` | `fixed` | Type de déclencheur d'ouverture. `none` n'arme aucun déclencheur : la sous-entrée ne sert alors qu'à regrouper des volets pour les notifications et les annonces, le pilotage restant externe (Google Home, automation…). |
 | `open_time` | Heure (`HH:MM:SS`) | `08:00:00` | Heure d'ouverture quotidienne, **uniquement si `open_mode = fixed`**. |
 | `open_offset` | Entier signé (-360 – +360 min) | `0` | Décalage par rapport au lever/coucher, **uniquement si `open_mode != fixed`**. |
-| `close_mode` | `fixed` / `sunrise` / `sunset` | `fixed` | Type de déclencheur de fermeture. |
+| `close_mode` | `none` / `fixed` / `sunrise` / `sunset` | `fixed` | Type de déclencheur de fermeture. `none` n'arme aucun déclencheur (voir `open_mode`). |
 | `close_time` | Heure (`HH:MM:SS`) | `21:00:00` | Heure de fermeture, **uniquement si `close_mode = fixed`**. |
 | `close_offset` | Entier signé (-360 – +360 min) | `0` | Décalage par rapport au lever/coucher, **uniquement si `close_mode != fixed`**. |
 | `days` | Liste de jours | Tous | Jours actifs : `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`. |
@@ -298,8 +298,20 @@ indépendants du nom (`<subentry_id>_<key>`).
 
 Les capteurs `next_*` n'incluent pas le décalage aléatoire : ils
 annoncent l'heure programmée. Le décalage est appliqué au moment du
-déclenchement. Quand le switch est sur `off` (sous-entrée en pause),
-les capteurs renvoient `unknown`.
+déclenchement.
+
+Un capteur `next_*` renvoie `unknown` dans trois cas :
+
+1. la sous-entrée est en pause (son switch est sur `off`) ;
+2. le mode du déclencheur concerné vaut `none` ;
+3. aucun jour actif n'est coché.
+
+Dans les cas 2 et 3 le switch reste sur `on` : il ne reflète que la
+pause, jamais la présence d'un déclencheur. Une sous-entrée peut donc
+être affichée « Activé » sans rien déclencher — volontairement avec
+`none`, par erreur avec une liste de jours vide. Depuis v0.9.30, ce
+second cas inscrit un avertissement explicite dans le journal au
+chargement de l'intégration.
 
 ### Protection solaire
 
@@ -491,6 +503,15 @@ logger:
   logs:
     custom_components.shutters_management: debug
 ```
+
+**Les capteurs `next_open` / `next_close` affichent `unknown` alors
+que le switch de la sous-entrée est sur « Activé ».**
+Le switch ne reflète que la pause, pas la présence d'un déclencheur.
+Ouvrez **⋮ → Reconfigurer** sur la sous-entrée et vérifiez deux
+champs : le **mode** d'ouverture et de fermeture (s'il vaut `none`,
+aucun déclencheur n'est armé — c'est voulu) et la liste des **jours
+actifs** (si elle est vide, rien ne se déclenchera jamais ; depuis
+v0.9.30 ce cas est signalé par un avertissement au chargement).
 
 **`only_when_away` ou `notify_mode = away_only` semble ignoré.**
 Vérifiez la liste `presence_entity` du hub : toutes les entités
