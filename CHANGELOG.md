@@ -6,6 +6,37 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté — une planification sans jour actif ne meurt plus en silence
+
+Une sous-entrée dont la liste des jours actifs est vide n'exécute
+jamais rien : le déclencheur est bien enregistré, mais aucun jour ne
+satisfait la condition et aucune prochaine échéance ne peut être
+calculée. La sous-entrée restait affichée « Activé », ses horaires et
+ses volets renseignés, sans que rien ne se produise jamais — et sans
+une ligne de journal, alors qu'un mode de déclenchement inconnu, lui,
+était signalé depuis toujours.
+
+Ce cas inscrit désormais un avertissement explicite au chargement de
+l'intégration, nommant la sous-entrée et les déclencheurs concernés.
+
+Une sous-entrée dont les deux modes valent `none` est délibérément
+sans déclencheur : ses jours actifs n'ont alors aucune importance et
+aucun avertissement n'est émis.
+
+### Corrigé — documentation : le mode `none` et les capteurs `unknown`
+
+Le README affirmait que les capteurs `next_open` / `next_close` ne
+renvoient `unknown` que lorsque la sous-entrée est en pause. C'était
+faux : le mode `none` et une liste de jours vide produisent le même
+résultat, switch sur « Activé ». Le mode `none` n'était d'ailleurs
+documenté nulle part, bien qu'il soit proposé dans l'interface.
+
+Les trois cas sont désormais énumérés, le mode `none` est décrit dans
+le tableau de configuration avec son usage — regrouper des volets pour
+les notifications en laissant le pilotage à un tiers — et une entrée
+de dépannage guide le diagnostic du couple « switch activé, capteurs
+`unknown` ».
+
 ### Corrigé — volets : plus d'attente de 90 secondes sur un volet hors ligne
 
 Quand un volet rapporte `unavailable` — appareil hors du réseau,
