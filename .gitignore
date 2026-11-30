@@ -1,19 +1,17 @@
-################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
-
-# Visual Studio cache/options directory
+# Cache Visual Studio
 .vs
 
-# Python cache
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .pytest_cache/
+.ruff_cache/
 htmlcov/
 .coverage
 *.egg-info/
 
-# Environnement de test local
+# Environnement virtuel et notes de travail
 .venv/
+.superpowers/
